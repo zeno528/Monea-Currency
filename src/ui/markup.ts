@@ -31,14 +31,6 @@ export const HOME_MARKUP = String.raw`
           <button id="reset" class="utility-btn" type="button" title="恢复为 100 美元兑换人民币，使用最新汇率" aria-label="恢复默认：100 美元兑换人民币，使用最新汇率">恢复默认</button>
         </div>
       </div>
-      <div class="quick-pairs" aria-label="常用货币组合">
-        <span class="quick-pairs-label">常用组合</span>
-        <button class="pair-chip" type="button" data-from="USD" data-to="CNY" aria-pressed="true">美元 · 人民币</button>
-        <button class="pair-chip" type="button" data-from="XAU" data-to="CNY" aria-pressed="false">黄金 · 人民币</button>
-        <button class="pair-chip" type="button" data-from="EUR" data-to="CNY" aria-pressed="false">欧元 · 人民币</button>
-        <button class="pair-chip" type="button" data-from="JPY" data-to="CNY" aria-pressed="false">日元 · 人民币</button>
-      </div>
-      <div id="saved-pairs" class="saved-pairs" aria-label="收藏和最近使用的货币组合"></div>
       <div class="pair-row">
         <div class="field-group" data-amount-side="from">
           <div class="amount-heading">
@@ -109,6 +101,14 @@ export const HOME_MARKUP = String.raw`
           <div id="history-chart" class="history-chart" aria-live="polite"></div>
         </div>
       </section>
+      <div class="quick-pairs" aria-label="常用货币组合">
+        <span class="quick-pairs-label">常用组合</span>
+        <button class="pair-chip" type="button" data-from="USD" data-to="CNY" aria-pressed="true">美元 · 人民币</button>
+        <button class="pair-chip" type="button" data-from="XAU" data-to="CNY" aria-pressed="false">黄金 · 人民币</button>
+        <button class="pair-chip" type="button" data-from="EUR" data-to="CNY" aria-pressed="false">欧元 · 人民币</button>
+        <button class="pair-chip" type="button" data-from="JPY" data-to="CNY" aria-pressed="false">日元 · 人民币</button>
+      </div>
+      <div id="saved-pairs" class="saved-pairs" aria-label="收藏和最近使用的货币组合"></div>
     </div>
     <p class="converter-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>汇率和换算结果仅供参考，实际兑换以交易机构为准。收藏及最近使用的货币组合仅存于当前浏览器。</span></p>
   </div>

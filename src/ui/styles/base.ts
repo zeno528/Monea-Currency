@@ -84,7 +84,7 @@ export const BASE_STYLES = String.raw`
   /* 单一、清晰的任务入口。 */
   .hero {
     background: transparent;
-    padding: 40px 22px 24px;
+    padding: 24px 22px;
     text-align: center;
   }
   .eyebrow {
@@ -230,7 +230,7 @@ export const BASE_STYLES = String.raw`
   }
   .utility-btn[aria-pressed="true"] { color: #0066cc; border-color: #b8d8ff; background: #e8f2ff; }
   .utility-btn:focus-visible { outline: 2px solid var(--color-primary-focus); outline-offset: 2px; }
-  .quick-pairs { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; }
+  .quick-pairs { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--color-divider-soft); }
   .quick-pairs-label { flex: 0 0 auto; color: var(--color-ink-muted-48); font-size: 13px; }
   .pair-chip {
     min-height: 30px;
@@ -250,12 +250,12 @@ export const BASE_STYLES = String.raw`
   .saved-pairs {
     display: grid;
     grid-template-rows: 0fr;
-    margin: -8px 0 0;
+    margin: 0;
     opacity: 0;
     transform: translateY(-5px);
     transition: grid-template-rows 360ms var(--ease-out), margin 360ms var(--ease-out), opacity 180ms ease, transform 360ms var(--ease-out);
   }
-  .saved-pairs.has-content { grid-template-rows: 1fr; margin-top: -14px; margin-bottom: 20px; opacity: 1; transform: translateY(0); }
+  .saved-pairs.has-content { grid-template-rows: 1fr; margin-top: 6px; opacity: 1; transform: translateY(0); }
   .saved-pairs-inner { min-height: 0; overflow: hidden; }
   .saved-pairs-content { display: grid; gap: 2px; }
   .saved-pair-row {
@@ -264,10 +264,10 @@ export const BASE_STYLES = String.raw`
     align-items: center;
     gap: 7px;
   }
-  .saved-pair-label { min-width: 26px; color: var(--color-ink-muted-48); font-size: 12px; }
+  .saved-pair-label { min-width: 52px; color: var(--color-ink-muted-48); font-size: 13px; }
   .saved-pair-track { display: flex; flex-wrap: wrap; gap: 1px; min-width: 0; }
   .pair-chip-wrap { position: relative; display: inline-flex; flex: 0 0 auto; margin: 7px 4px 3px; }
-  .pair-chip-wrap:first-child { margin-left: 6px; }
+  .pair-chip-wrap:first-child { margin-left: 0; }
   .pair-chip-remove, .pair-chip-favorite {
     position: absolute;
     top: -4px;

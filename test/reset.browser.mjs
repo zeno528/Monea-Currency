@@ -1,6 +1,14 @@
 const task = await taskSpace("monea-reset-regression");
 const page = task.page("p1");
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
 await page.goto("http://localhost:8790/");
+await page.evaluate(() => {
+  const summary = document.querySelector('.rate-summary').getBoundingClientRect();
+  if (summary.bottom > window.innerHeight || document.documentElement.scrollWidth > window.innerWidth) {
+    throw Error('小屏首屏无法完整显示换算结果和汇率栏');
+  }
+});
+await page.cdp('Emulation.clearDeviceMetricsOverride');
 await page.click('.quick-pairs [data-from="EUR"]');
 await page.fill('#from-amount', '250');
 await page.fill('#rate-date', '2026-10-01');

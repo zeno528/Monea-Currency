@@ -1,7 +1,7 @@
 export const RESPONSIVE_STYLES = String.raw`
   /* responsive */
   @media (max-width: 833px) {
-    .hero { padding-top: 54px; }
+    .hero { padding: 16px 20px 20px; }
     .hero h1 { font-size: 42px; }
     .feature-grid { grid-template-columns: 1fr; }
     .feature { padding: 28px 22px; }
@@ -22,7 +22,8 @@ export const RESPONSIVE_STYLES = String.raw`
       gap: 0;
       align-items: stretch;
     }
-    .currency-field { --combo-panel-offset: 6px; padding: 18px 20px; }
+    .currency-field { --combo-panel-offset: 6px; padding: 12px 20px; }
+    .currency-field .combobox { margin-top: 6px; }
     .combo-input { height: 52px; padding: 14px 64px 14px 32px; }
     .combo-arrow { width: 76px; }
     .combo-panel { --combo-panel-max-height: min(320px, 42dvh); }
@@ -53,7 +54,8 @@ export const RESPONSIVE_STYLES = String.raw`
   @media (max-width: 600px) {
     .converter-wrap { padding: 0 12px 56px; }
     .converter-card { padding-inline: 16px; }
-    .converter-topline { flex-direction: column; align-items: stretch; gap: 12px; }
+    .converter-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .converter-topline { margin-bottom: 22px; }
     .converter-actions { width: 100%; flex-wrap: nowrap; justify-content: space-between; }
     .date-control { flex: 1; justify-content: space-between; }
     .date-control input { min-height: 40px; flex: 1; min-width: 0; font-size: 14px; }
@@ -68,10 +70,10 @@ export const RESPONSIVE_STYLES = String.raw`
       white-space: normal;
       line-height: 18px;
     }
-    .quick-pairs { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 16px; padding: 0 0 4px; scrollbar-width: none; }
+    .quick-pairs { flex-wrap: nowrap; overflow-x: auto; margin-top: 16px; padding: 14px 0 4px; scrollbar-width: none; }
     .quick-pairs::-webkit-scrollbar { display: none; }
     .pair-chip { flex: 0 0 auto; min-height: 36px; }
-    .saved-pair-row { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+    .saved-pair-row { gap: 0; }
     .saved-pair-track {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -93,25 +95,25 @@ export const RESPONSIVE_STYLES = String.raw`
     .history.is-loading .history-chart { height: 132px; }
   }
   @media (max-width: 419px) {
-    .hero { padding: 44px 20px 30px; }
     .hero h1 { font-size: 34px; }
     .hero .lead { font-size: 21px; }
     .money-input { font-size: 32px; }
     .money-symbol { font-size: 30px; }
     .converter-wrap { padding: 0 14px 64px; }
     .converter-card { padding: 18px 14px; border-radius: 20px; }
-    .converter-topline { margin-bottom: 14px; }
     .converter-hint { display: none; }
     .converter-actions { gap: 6px; }
-    .date-control span { display: none; }
     .history-head { display: block; min-height: 0; }
     .history-ranges { margin-top: 10px; }
     .history-note { white-space: normal; }
     .history.is-loading .history-chart { height: 124px; }
     .rate-summary { align-items: center; }
     .summary-actions { margin-left: 0; }
-    .quick-pairs { margin-bottom: 16px; }
     .features, .api-section { padding: 56px 22px; }
+  }
+  @media (max-width: 833px) and (max-height: 740px) {
+    .eyebrow { display: none; }
+    .hero { padding-block: 8px 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

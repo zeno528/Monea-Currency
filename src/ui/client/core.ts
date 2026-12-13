@@ -694,41 +694,6 @@ export const HOME_CLIENT_CORE = String.raw`
       heroTitleEl.textContent = from + " 兑换 " + to;
     }
 
-    function formatEditableAmount(amount, code) {
-      return Number(amount).toLocaleString("en-US", { useGrouping: true, maximumFractionDigits: code === "XAU" ? 8 : 4 });
-    }
-
-    function parseAmount(value) { return parseFloat(String(value).replace(/,/g, "")); }
-
-    // 只保留数字和第一个小数点，其余字符（字母、符号、逗号、多余小数点）一律剔除。
-    function sanitizeAmount(text) {
-      var cleaned = text.replace(/[^0-9.]/g, "");
-      var dot = cleaned.indexOf(".");
-      return dot === -1 ? cleaned : cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, "");
-    }
-
-    function groupAmountText(text) {
-      var dots = text.split(".");
-      var whole = dots[0], groups = [];
-      for (var end = whole.length; end > 0; end -= 3) groups.unshift(whole.slice(Math.max(0, end - 3), end));
-      return groups.join(",") + (dots.length === 2 ? "." + dots[1] : "");
-    }
-
-    function formatAmountWhileTyping(input) {
-      var previous = input.value;
-      var caret = input.selectionStart === null ? previous.length : input.selectionStart;
-      var raw = sanitizeAmount(previous);
-      var rawBeforeCaret = sanitizeAmount(previous.slice(0, caret));
-      var formatted = groupAmountText(raw);
-      input.value = formatted;
-      var seen = 0, nextCaret = 0;
-      while (nextCaret < formatted.length && seen < rawBeforeCaret.length) {
-        if (formatted[nextCaret] !== ",") seen++;
-        nextCaret++;
-      }
-      input.setSelectionRange(nextCaret, nextCaret);
-    }
-
     function syncSymbols() {
       fromSymbolEl.textContent = currencySymbol(fromBox.dataset.value);
       toSymbolEl.textContent = currencySymbol(toBox.dataset.value);
@@ -1285,7 +1250,7 @@ export const HOME_CLIENT_CORE = String.raw`
         showError("换算结果超出支持范围，请减小金额", false);
         return;
       }
-      outputEl.value = result.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      outputEl.value = formatConvertedAmount(result);
       // 双行布局：上行汇率 + 下行日历图标
       rateMainEl.textContent = "1 " + displayUnit(data.from) + " = " + formatHeroRate(rate, data.to) + " " + displayUnit(data.to);
       var hasGold = data.from === "XAU" || data.to === "XAU";
@@ -1399,8 +1364,7 @@ export const HOME_CLIENT_CORE = String.raw`
       // compositionstart 无法取消（见 W3C UI Events 规范），只能等组字落定后清洗一次，兜住期间放进来的内容。
       input.addEventListener("compositionend", function () { handleAmountInput(input, false); });
       input.addEventListener("blur", function () {
-        var amount = parseAmount(input.value);
-        if (isFinite(amount) && !/\.\d{2}$/.test(input.value)) input.value = formatEditableAmount(amount, input === fromAmountEl ? fromBox.dataset.value : toBox.dataset.value);
+        normalizeAmount(input);
       });
     });
     // 整张金额卡片都是输入热区；货币选择控件维持自己的点击语义。
