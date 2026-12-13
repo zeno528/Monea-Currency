@@ -1,10 +1,18 @@
+<div align="center">
+
+<img src="assets/currency-logo.svg" alt="Monea Currency logo" width="96" />
+
 # Monea Currency
 
-<p align="center">
-  <img src="docs/screenshots/preview-2026-12.png" alt="Monea Currency 网站预览" width="800" />
-</p>
+![](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white) ![](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white) ![](https://img.shields.io/badge/pnpm-9-F9AD00?logo=pnpm&logoColor=black) ![](https://img.shields.io/badge/Vitest-5-729B1B?logo=vitest&logoColor=white)
 
-> 全球货币，轻松换算。
+**全球货币，轻松换算。**
+
+汇率换算 · Apple 风格界面 · 部署于 Cloudflare Workers · 数据来自 Frankfurter
+
+<img src="docs/screenshots/preview-2026-12.png" alt="Monea Currency 网站预览" width="800" />
+
+</div>
 
 一个部署在 Cloudflare Workers 上的汇率换算工具，提供网页界面与 JSON API。汇率来自 [Frankfurter](https://frankfurter.dev/) 汇聚的中央银行参考数据，不是实时交易报价，也无需 API Key。
 
