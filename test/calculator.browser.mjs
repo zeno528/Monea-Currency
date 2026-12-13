@@ -51,5 +51,12 @@ await page.evaluate(() => {
 });
 await page.keyboard.press("Enter");
 await page.waitForFunction(() => !document.querySelector("#calculator").open);
+await page.click("#clear-amounts");
+await page.evaluate(() => {
+  if (document.querySelector("#from-amount").value || document.querySelector("#to-amount").value) throw Error("两侧金额未清空");
+  if (document.activeElement.id !== "to-amount") throw Error("清空后未保留反向输入焦点");
+});
+await page.keyboard.type("5");
+await page.waitForFunction(() => document.querySelector("#from-amount").value !== "");
 await task.finish({ keep: [] });
 console.log("Calculator browser regression passed");

@@ -321,6 +321,23 @@ export const BASE_STYLES = String.raw`
     letter-spacing: 0.2px;
     padding-left: 12px;
   }
+  .amount-heading {
+    position: relative;
+  }
+  #clear-amounts {
+    position: absolute;
+    right: 0;
+    bottom: -6px;
+    height: 44px;
+    padding: 10px 12px 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink-muted-48);
+    font: 13px var(--font-text);
+    cursor: pointer;
+  }
+  #clear-amounts:is(:hover, :focus-visible, :active) { color: var(--color-primary); }
+  .pair-row:not(:has(.money-input:not(:placeholder-shown))) #clear-amounts { visibility: hidden; }
   .currency-field {
     --combo-panel-offset: 6px;
     min-width: 0;

@@ -41,7 +41,10 @@ export const HOME_MARKUP = String.raw`
       <div id="saved-pairs" class="saved-pairs" aria-label="收藏和最近使用的货币组合"></div>
       <div class="pair-row">
         <div class="field-group" data-amount-side="from">
-          <label class="field-label" for="from-amount">金额</label>
+          <div class="amount-heading">
+            <label class="field-label" for="from-amount">金额</label>
+            <button id="clear-amounts" type="button" aria-label="清空两侧金额">清空</button>
+          </div>
           <div class="currency-field">
             <div class="money-input-wrap">
               <span id="from-symbol" class="money-symbol" aria-hidden="true">$</span>

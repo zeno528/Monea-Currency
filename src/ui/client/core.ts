@@ -1311,13 +1311,15 @@ export const HOME_CLIENT_CORE = String.raw`
       var base = activeSide === "from" ? from : to;
       var quote = activeSide === "from" ? to : from;
       var amount = parseAmount(inputEl.value);
+      // 清空也要让在途请求失效，避免迟到的汇率重新填入金额。
+      var currentRequest = ++requestId;
+      clearError();
       if (!from || !to || !isFinite(amount) || amount < 0) {
         outputEl.value = "";
+        rateSummaryEl.classList.remove("is-loading");
         rateEl.textContent = "输入金额后将自动换算";
         return;
       }
-      clearError();
-      var currentRequest = ++requestId;
       var key = rateCacheKey(base, quote);
       if (base === quote) {
         if (rateRequest) {
@@ -1474,6 +1476,12 @@ export const HOME_CLIENT_CORE = String.raw`
         item.classList.toggle("is-revealed", item === wrapper);
       });
       if (chip) applyPair(chip.dataset.from, chip.dataset.to, true, pairChipSource(chip));
+    });
+    $("clear-amounts").addEventListener("click", function () {
+      var input = activeSide === "from" ? fromAmountEl : toAmountEl;
+      input.value = "";
+      convert();
+      input.focus({ preventScroll: true });
     });
     swapBtn.addEventListener("click", function () {
       var f = fromBox.dataset.value;
