@@ -740,6 +740,7 @@ export const HOME_CLIENT_CORE = String.raw`
         initCombobox(fromBox, fromBox.dataset.value || "USD");
         initCombobox(toBox, toBox.dataset.value || "CNY");
         syncSymbols();
+        syncCalculatorPreview();
         renderSavedPairs();
       }).catch(function () { showError("无法加载货币列表"); });
     }

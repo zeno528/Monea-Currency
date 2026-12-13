@@ -94,18 +94,31 @@ export const CALCULATOR_CLIENT = String.raw`
   var calcExpression = document.getElementById("calc-expression-value");
   var calcResult = document.getElementById("calc-result-value");
   var calcPreview = document.getElementById("calc-preview-value");
-  var calcDirection = document.getElementById("calc-direction");
+  var calcBase = $("calc-base"), calcQuote = $("calc-quote");
+  var calcBaseUnit = $("calc-base-unit"), calcQuoteUnit = $("calc-quote-unit");
   var calcTarget, calcTrigger, calcValue = "", calcSolved = false, calcKeyboardUsed = false;
   var calcPageX = 0, calcPageY = 0;
   function syncCalculatorPreview() {
     if (!calculator || !calculator.open || !calcTarget) return;
-    var output = calcTarget === fromAmountEl ? toAmountEl : fromAmountEl;
-    var quote = calcTarget === fromAmountEl ? toBox.dataset.value : fromBox.dataset.value;
-    var base = calcTarget === fromAmountEl ? fromBox.dataset.value : toBox.dataset.value;
-    calcDirection.textContent = currencyName(base) + " → " + currencyName(quote);
-    calcPreview.textContent = !errEl.hidden ? "暂时无法更新换算结果"
+    var forward = calcTarget === fromAmountEl;
+    var output = forward ? toAmountEl : fromAmountEl;
+    var base = (forward ? fromBox : toBox).dataset.value;
+    var quote = (forward ? toBox : fromBox).dataset.value;
+    var invalid = calculator.classList.contains("has-error");
+    var pending = /[+\-*/]$/.test(calcValue);
+    var status = invalid ? "已保留上次有效金额"
+      : pending ? "等待输入"
+      : !errEl.hidden ? "暂时无法更新换算结果"
       : rateSummaryEl.classList.contains("is-loading") ? "正在更新换算结果…"
-      : output.value ? "≈ " + output.value + " " + displayUnit(quote) : "暂无换算结果";
+      : output.value ? "" : "暂无换算结果";
+    calcBase.textContent = base;
+    calcQuote.textContent = quote;
+    calcBaseUnit.textContent = invalid || pending ? "" : base === "XAU" ? "g" : (forward ? fromSymbolEl : toSymbolEl).textContent;
+    calcQuoteUnit.textContent = status ? "" : quote === "XAU" ? "g" : (forward ? toSymbolEl : fromSymbolEl).textContent;
+    calcBaseUnit.classList.toggle("is-weight", base === "XAU");
+    calcQuoteUnit.classList.toggle("is-weight", quote === "XAU");
+    calcPreview.parentElement.classList.toggle("is-status", Boolean(status));
+    calcPreview.textContent = status || output.value;
     positionCalculator();
     [calcExpression, calcResult, calcPreview].forEach(function (text) {
       text.parentElement.scrollLeft = text.parentElement.scrollWidth;
@@ -122,30 +135,28 @@ export const CALCULATOR_CLIENT = String.raw`
   });
   function updateCalculator(syncAmount) {
     var formula = (calcValue || "0").replace(/\d+(?:\.\d*)?|\.\d+/g, groupAmountText).replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
-    calcResult.textContent = formula;
-    calcExpression.textContent = "";
-    if (!calcValue || /[+\-*/]$/.test(calcValue)) {
+    calculator.classList.remove("has-error");
+    if (/[+\-*/]$/.test(calcValue)) {
+      calcExpression.textContent = "";
+      calcResult.textContent = formula;
       syncCalculatorPreview();
       return;
     }
     try {
-      var result = calculateAmount(calcValue);
-      if (!canConvertAmount(result)) throw new Error("结果超出换算精度范围，已保留上次有效金额");
-      var displayResult = result.replace(/\d+(?:\.\d*)?/g, groupAmountText);
-      if (calcSolved) {
-        calcExpression.textContent = calcValue === result ? "" : formula;
-        calcResult.textContent = displayResult;
-      } else {
-        calcExpression.textContent = calcValue === result ? "" : "= " + displayResult;
-      }
-      if (result.startsWith("-")) {
-        calcExpression.textContent = "金额不能为负数";
-      } else if (syncAmount !== false && calcTarget.value.replace(/,/g, "") !== result) {
+      var result = calculateAmount(calcValue || "0");
+      if (!canConvertAmount(result)) throw new Error("结果超出换算精度范围");
+      if (result.startsWith("-")) throw new Error("金额不能为负数");
+      var hasOperator = /[+\-*/%]/.test(calcValue);
+      calcExpression.textContent = hasOperator ? formula + (calcSolved ? " =" : "") : "";
+      calcResult.textContent = hasOperator || calcSolved ? groupAmountText(result) : formula;
+      if (syncAmount !== false && calcTarget.value.replace(/,/g, "") !== result) {
         calcTarget.value = result;
         calcTarget.dispatchEvent(new Event("input", { bubbles: true }));
       }
     } catch (error) {
+      calculator.classList.add("has-error");
       calcExpression.textContent = error.message;
+      calcResult.textContent = formula;
     }
     syncCalculatorPreview();
   }
@@ -205,7 +216,11 @@ export const CALCULATOR_CLIENT = String.raw`
   calculator.addEventListener("click", function (event) {
     if (calculator.classList.contains("is-closing")) return;
     var key = event.target.closest("[data-calc-key]");
-    if (key) calculatorKey(key.dataset.calcKey);
+    if (key) {
+      calculatorKey(key.dataset.calcKey);
+      // 鼠标点按后让 Enter 继续完成计算，Tab 导航时保留按钮自身的激活行为。
+      if (event.detail) calculator.focus({ preventScroll: true });
+    }
     if (event.target.closest("#calc-close")) closeCalculator();
     if (event.target === calculator) {
       var rect = calculator.getBoundingClientRect();
@@ -219,7 +234,7 @@ export const CALCULATOR_CLIENT = String.raw`
     var key = event.key;
     if (/^[0-9.+\-*/=%]$/.test(key)) { event.preventDefault(); calculatorKey(key); }
     else if (key === "Backspace" || key === "Delete") { event.preventDefault(); calculatorKey(key === "Backspace" ? "back" : "clear"); }
-    else if (key === "Enter") { event.preventDefault(); closeCalculator(); }
+    else if (key === "Enter" && event.target === calculator) { event.preventDefault(); closeCalculator(); }
   });
   calculator.addEventListener("close", function () {
     calculator.classList.remove("is-closing", "is-open");

@@ -158,13 +158,21 @@ export const HOME_MARKUP = String.raw`
   </footer>
 
   <dialog id="calculator" class="calculator" aria-labelledby="calc-title" tabindex="-1">
-    <div class="calc-header"><h2 id="calc-title">计算金额</h2><button id="calc-close" class="utility-btn" type="button" aria-label="关闭计算器">关闭</button></div>
-    <div class="calc-conversion" aria-label="实时汇率换算">
-      <span id="calc-direction" class="calc-direction"></span>
-      <output id="calc-preview" class="calc-preview" aria-label="换算预览" aria-live="polite"><span id="calc-preview-value"></span></output>
-    </div>
+    <div class="calc-header"><h2 id="calc-title">计算金额</h2><button id="calc-close" class="utility-btn" type="button" aria-label="完成并关闭计算器">完成</button></div>
     <div id="calc-expression" class="calc-expression" aria-label="算式"><span id="calc-expression-value"></span></div>
-    <output id="calc-result" class="calc-result" aria-live="polite"><span id="calc-result-value"></span></output>
+    <div class="calc-conversion">
+      <span id="calc-base" class="calc-code"></span>
+      <div class="calc-amount">
+        <span id="calc-base-unit" class="calc-unit" aria-hidden="true"></span>
+        <output id="calc-result" class="calc-result" aria-labelledby="calc-base" aria-live="polite"><span id="calc-result-value"></span></output>
+      </div>
+      <svg class="calc-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12m-4-4 4 4 4-4"/></svg>
+      <span id="calc-quote" class="calc-code"></span>
+      <div class="calc-amount">
+        <span id="calc-quote-unit" class="calc-unit" aria-hidden="true"></span>
+        <output id="calc-preview" class="calc-preview" aria-labelledby="calc-quote" aria-live="polite"><span id="calc-preview-value"></span></output>
+      </div>
+    </div>
     <div class="calc-keys"><button type="button" data-calc-key="clear" aria-label="清空">AC</button><button type="button" data-calc-key="back" aria-label="退格">⌫</button><button type="button" data-calc-key="%" aria-label="百分比">%</button><button type="button" data-calc-key="/">÷</button><button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="*">×</button><button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="-">−</button><button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="+">+</button><button type="button" data-calc-key="0">0</button><button type="button" data-calc-key=".">.</button><button type="button" data-calc-key="=">=</button></div>
   </dialog>
 

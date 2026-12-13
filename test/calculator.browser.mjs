@@ -7,6 +7,7 @@ await page.keyboard.type("200");
 await page.keyboard.type("+");
 await page.evaluate(() => {
   if (document.querySelector("#from-amount").value !== "200") throw Error("Pending formula changed the amount");
+  if (document.querySelector("#calc-result").textContent !== "200+" || document.querySelector("#calc-expression").textContent) throw Error("待输入时应只显示一次当前算式");
 });
 await page.keyboard.type("10%");
 await page.waitForFunction(() => {
@@ -16,6 +17,7 @@ await page.waitForFunction(() => {
 });
 await page.evaluate(() => {
   if (document.querySelector("#from-amount").value !== "220") throw Error("Live percentage did not fill the amount");
+  if (document.querySelector("#calc-result").textContent !== "220" || document.querySelector("#calc-expression").textContent !== "200+10%") throw Error("算式与结果未分层显示");
 });
 await page.click('[data-calc-key="clear"]');
 await page.evaluate(() => {
@@ -24,6 +26,7 @@ await page.evaluate(() => {
 await page.keyboard.type("1/0");
 await page.evaluate(() => {
   if (document.querySelector("#from-amount").value !== "1") throw Error("Invalid formula overwrote the last valid amount");
+  if (!document.querySelector("#calc-preview").textContent.includes("已保留")) throw Error("无效算式仍显示换算值");
 });
 await page.keyboard.press("Enter");
 await page.waitForFunction(() => !document.querySelector("#calculator").open);
@@ -58,5 +61,25 @@ await page.evaluate(() => {
 });
 await page.keyboard.type("5");
 await page.waitForFunction(() => document.querySelector("#from-amount").value !== "");
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
+await page.click('[data-amount="to-amount"]');
+await page.waitForFunction(() => {
+  const panel = document.querySelector("#calculator");
+  return panel.classList.contains("is-open") && !panel.getAnimations().length;
+});
+await page.click('[data-calc-key="back"]');
+await page.evaluate(() => {
+  if (document.querySelector("#to-amount").value !== "0" || document.querySelector("#from-amount").value !== "0.00") throw Error("退格删完后未同步归零");
+});
+for (const [width, height] of [[320, 568], [667, 375]]) {
+  await page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+  await page.evaluate(() => {
+    const panel = document.querySelector("#calculator");
+    const equals = panel.querySelector('[data-calc-key="="]').getBoundingClientRect();
+    if (panel.scrollHeight > panel.clientHeight || equals.bottom > innerHeight || equals.right > innerWidth) throw Error("计算器键盘超出屏幕");
+  });
+}
+await page.click("#calc-close");
+await page.waitForFunction(() => !document.querySelector("#calculator").open);
 await task.finish({ keep: [] });
 console.log("Calculator browser regression passed");
