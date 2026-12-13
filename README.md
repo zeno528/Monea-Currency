@@ -29,22 +29,39 @@ corepack pnpm dev
 
 电脑访问 <http://localhost:8790>。手机与电脑连接同一局域网后，访问 `http://<电脑的局域网 IP>:8790`（macOS 可用 `ipconfig getifaddr en0` 查询 Wi-Fi 地址）。电脑和手机共用同一个开发服务；服务监听所有网络接口，同一网络上的其他设备也可能访问。
 
-保存源码后，本地页面会自动刷新；这是整页刷新，未保存的输入可能丢失。`assets/history-client.js` 使用长期缓存，开发时可在浏览器开发者工具中禁用 HTTP 缓存；修改该文件或国旗资源后，仍需按项目约定更新对应的版本参数。
+保存源码后，本地页面会整页刷新，未保存的输入可能丢失。内联脚本和样式随 HTML 更新。以下静态资源缓存一年，替换同路径文件时需更新 URL 版本参数，即使本地调试时已禁用 HTTP 缓存。
 
-运行 Worker 测试和类型检查：
+| 静态资源 | 版本参数位置 |
+| --- | --- |
+| `assets/history-client.js` | `src/ui/home.ts` 中 `__HISTORY_CLIENT_URL` 的 `?v=` |
+| `assets/flags/` | `src/ui/client/core.ts` 中的 `FLAG_ASSET_VERSION` |
+
+## 验证
+
+按改动选择检查。CI 的 `verify` 包括生成类型一致性检查、TypeScript 检查、单元测试和 Wrangler 部署预演，不发布 Worker。
 
 ```bash
-corepack pnpm test
-corepack pnpm exec tsc --noEmit
+corepack pnpm test              # Worker 和计算器逻辑
+corepack pnpm exec tsc --noEmit # TypeScript
+corepack pnpm verify            # 完整 CI 检查
 ```
 
-计算器浏览器回归测试需安装并连接 `ego-browser`，并先在另一个终端启动开发服务器：
+浏览器回归独立于 `verify`。先连接 `ego-browser`，在另一个终端启动本地开发服务器，再按功能选用脚本。
 
 ```bash
-corepack pnpm test:ui
+corepack pnpm test:ui                           # 计算器和金额清空
+ego-browser nodejs < test/currency-search.browser.mjs
+ego-browser nodejs < test/flags.browser.mjs
+ego-browser nodejs < test/gold.browser.mjs
+ego-browser nodejs < test/history.browser.mjs
+ego-browser nodejs < test/reset.browser.mjs
 ```
 
-部署到 Cloudflare Workers：
+## 部署
+
+**推送非 main 分支也可能覆盖生产 Worker。** 推送到 main 触发 Production 工作流，其他分支触发 Preview 工作流。两者都使用仓库的 `wrangler.jsonc` 和相同名称的账户密钥，均未指定独立环境或另一个 Worker 名称。推送前请核对部署目标。
+
+手动部署到 Cloudflare Workers：
 
 ```bash
 corepack pnpm deploy
